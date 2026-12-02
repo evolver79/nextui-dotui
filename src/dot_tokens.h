@@ -94,8 +94,9 @@ extern int dot_screen_w, dot_screen_h;   // 1024x768 until dot_screen()
 #define DOT_KNOB 24
 #define DOT_SLIDER_PITCH 17
 #define DOT_SLIDER_W 170
-// layout bands: the top ones fixed, the bottom ones from the screen's height (Brick: content 96-640, dock 664;
-// Smart Pro: content 96-592, dock 616). Not constants any more: no use in static initialisers or array sizes.
+// layout bands: the top ones fixed, the bottom ones from the screen's height (Brick / RG35XX / RG34XX: content 96-640,
+// dock 664; Smart Pro: content 96-592, dock 616; RG CubeXX 1024x1024: content 96-896, dock 920). Not constants any
+// more: no use in static initialisers or array sizes.
 #define DOT_HEADER_Y 34    // crumb / count baseline band 0-80
 #define DOT_CONTENT_TOP 96
 #define DOT_DOCK_H 104

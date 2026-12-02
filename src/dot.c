@@ -403,15 +403,26 @@ int dot_time(Dot *d, int st, const char *s, int x, int y, Uint32 rgb, int align)
 // --- setup ------------------------------------------------------------------------------------------------------
 int dot_screen_w = 1024, dot_screen_h = 768;
 void dot_screen(int w, int h) { if (w > 0 && h > 0) { dot_screen_w = w; dot_screen_h = h; } }
+// Brick (1024x768) and Smart Pro (1280x720) draw 1:1. Smaller H700 panels keep Brick-scale logical coordinates in their
+// own aspect ratio so SDL_RenderSetLogicalSize fills the screen without letterboxing or shrinking text:
+//   640x480 (4:3, RG35XX/40XX) -> 1024x768, 720x480 (3:2, RG34XX) -> 1152x768, 720x720 (1:1, RG CubeXX) -> 1024x1024.
+static int map_mode(int w, int h) {
+  if (w < h) { int t = w; w = h; h = t; }   // a portrait panel (the Smart Pro's is 720x1280 inside)
+  if ((w == 1024 && h == 768) || (w == 1280 && h == 720)) { dot_screen(w, h); return 1; }
+  if (w == 640 && h == 480) { dot_screen(1024, 768); return 1; }
+  if (w == 720 && h == 480) { dot_screen(1152, 768); return 1; }
+  if (w == 720 && h == 720) { dot_screen(1024, 1024); return 1; }
+  return 0;
+}
 void dot_screen_detect(void) {
   int w = 0, h = 0;
   const char *e = getenv("DOT_SCREEN");   // for shots, and to try a size on a desktop
-  if (e && sscanf(e, "%dx%d", &w, &h) == 2 && w >= 640 && h >= 480) { dot_screen(w, h); return; }
-  SDL_DisplayMode m;
-  if (SDL_GetCurrentDisplayMode(0, &m) == 0) {
-    if (m.w < m.h) { int t = m.w; m.w = m.h; m.h = t; }   // a portrait panel (the Smart Pro's is 720x1280 inside)
-    if ((m.w == 1024 && m.h == 768) || (m.w == 1280 && m.h == 720)) { dot_screen(m.w, m.h); return; }
+  if (e && sscanf(e, "%dx%d", &w, &h) == 2 && w >= 640 && h >= 480) {
+    if (!map_mode(w, h)) dot_screen(w, h);
+    return;
   }
+  SDL_DisplayMode m;
+  if (SDL_GetCurrentDisplayMode(0, &m) == 0 && map_mode(m.w, m.h)) return;
   dot_screen(1024, 768);
 }
 
